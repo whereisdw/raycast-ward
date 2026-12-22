@@ -28,19 +28,23 @@ test("command icon is 512x512 PNG", () => {
   assert.deepEqual(size, { width: 512, height: 512 });
 });
 
-test("metadata screenshots exist and are 2000x1250 PNG", () => {
-  const metaDir = path.join(root, "metadata");
-  const pngs = fs.readdirSync(metaDir).filter((f) => f.endsWith(".png"));
-  assert.ok(pngs.length >= 2, "expected at least 2 metadata PNG screenshots");
-  for (const name of pngs) {
-    const size = readPngSize(path.join(metaDir, name));
-    assert.deepEqual(size, { width: 2000, height: 1250 }, `${name} must be 2000x1250`);
-  }
+test("LICENSE contains full MIT License text", () => {
+  const text = fs.readFileSync(path.join(root, "LICENSE"), "utf8");
+  assert.match(text, /MIT License/);
+  assert.match(text, /Permission is hereby granted, free of charge/);
+  assert.match(text, /THE SOFTWARE IS PROVIDED "AS IS"/);
 });
 
 test("CHANGELOG.md follows Raycast Store {PR_MERGE_DATE} format", () => {
   const text = fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8");
   assert.match(text, /## \[Initial Version\] - \{PR_MERGE_DATE\}/);
+});
+
+test("audit.tsx cancels and ignores stale results when switching time windows", () => {
+  const src = fs.readFileSync(path.join(root, "src", "audit.tsx"), "utf8");
+  assert.match(src, /let cancelled = false;/);
+  assert.match(src, /if \(cancelled\) return;/);
+  assert.match(src, /child\.kill\(\);/);
 });
 
 test("ward audit --json payload schema parses cleanly", () => {

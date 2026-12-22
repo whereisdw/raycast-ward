@@ -39,10 +39,12 @@ export default function AuditCommand() {
   const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
     setError(null);
     const bin = findWardBinary();
-    execFile(bin, ["audit", "--days", days, "--json"], { maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
+    const child = execFile(bin, ["audit", "--days", days, "--json"], { maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
+      if (cancelled) return;
       setLoading(false);
       if (err) {
         const msg = (stderr || err.message || "Failed to run ward").trim();
@@ -57,6 +59,10 @@ export default function AuditCommand() {
         setData(null);
       }
     });
+    return () => {
+      cancelled = true;
+      child.kill();
+    };
   }, [days]);
 
   const totalActions = data ? data.actions.claude_code + data.actions.codex : 0;
