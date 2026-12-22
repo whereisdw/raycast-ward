@@ -28,6 +28,10 @@
   "scripts": {
     "build": "ray build -e dist",
     "dev": "ray develop",
-    "typecheck": "tsc --noEmit"
-  }
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs"
+  },
+  "platforms": [
+    "macOS"
+  ]
 }
