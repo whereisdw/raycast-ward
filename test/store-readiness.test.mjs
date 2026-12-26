@@ -28,6 +28,17 @@ test("command icon is 512x512 PNG", () => {
   assert.deepEqual(size, { width: 512, height: 512 });
 });
 
+test("metadata screenshots are 2000x1250 PNG", () => {
+  const dir = path.join(root, "metadata");
+  assert.ok(fs.existsSync(dir), "metadata/ directory must exist");
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".png")).sort();
+  assert.ok(files.length >= 2, `expected at least 2 metadata PNG screenshots, got ${files.length}`);
+  for (const file of files) {
+    const size = readPngSize(path.join(dir, file));
+    assert.deepEqual(size, { width: 2000, height: 1250 }, `${file} must be 2000x1250 PNG`);
+  }
+});
+
 test("LICENSE contains full MIT License text", () => {
   const text = fs.readFileSync(path.join(root, "LICENSE"), "utf8");
   assert.match(text, /MIT License/);
